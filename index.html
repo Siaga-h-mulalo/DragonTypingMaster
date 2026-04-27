@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>🐉 Dragon TurboTyping</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --accent: #818cf8;
+            --accent-light: #c7d2fe;
+            --accent-bg: #312e81;
+            --correct: #34d399;
+            --correct-bg: #064e3b;
+            --incorrect: #f87171;
+            --incorrect-bg: #7f1d1d;
+            --combo: #f59e0b;
+            --radius: 12px;
+            --radius-lg: 18px;
+            --shadow: 0 4px 12px rgba(0,0,0,0.3);
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100dvh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            background-image: radial-gradient(ellipse at 50% 0%, var(--accent-bg) 0%, transparent 60%);
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            max-width: 480px;
+            padding: 8px;
+            gap: 8px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 8px 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .logo img {
+            height: 36px;
+            width: auto;
+            animation: dragonBounce 1.5s ease-in-out infinite;
+        }
+
+        @keyframes dragonBounce {
+            0%,100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+            50% { transform: translateY(0); }
+            70% { transform: translateY(-3px); }
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, #818cf8, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+
+        .logo-sub {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            display: block;
+            -webkit-text-fill-color: var(--text-secondary);
+        }
+
+        .controls {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .pill-group {
+            display: flex;
+            background: var(--surface-alt);
+            border-radius: 20px;
+            padding: 2px;
+            border: 1px solid var(--border);
+            gap: 1px;
+        }
+
+        .pill {
+            padding: 5px 10px;
+            border-radius: 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .pill.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: 0.2s;
+            padding: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .stat {
+            background: var(--surface);
+            padding: 6px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .stat-icon { font-size: 1.2rem; color: var(--accent); }
+        .stat-value { font-weight: 800; font-size: 0.9rem; font-family: var(--font-mono); }
+        .stat small { color: var(--text-secondary); font-size: 0.55rem; }
+
+        .game-area {
+            position: relative;
+            flex: 1;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            background-image: radial-gradient(circle at 20% 30%, var(--accent-bg) 1px, transparent 1px),
+                              radial-gradient(circle at 80% 70%, var(--correct-bg) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .game-area::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 40px;
+            background: linear-gradient(to top, rgba(239, 68, 68, 0.12), transparent);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .timer-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--correct), var(--combo));
+            width: 100%;
+            transition: width 0.4s ease;
+            z-index: 10;
+        }
+
+        .timer-bar.warning {
+            background: linear-gradient(90deg, var(--combo), #fbbf24, #f59e0b);
+            animation: shimmer 0.6s infinite;
+        }
+        .timer-bar.danger {
+            background: linear-gradient(90deg, var(--incorrect), #dc2626, #b91c1c);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes shimmer { 0%,100%{ opacity:1; } 50%{ opacity:0.5; } }
+        @keyframes pulse { 0%,100%{ opacity:1; box-shadow:0 0 8px var(--incorrect); } 50%{ opacity:0.5; box-shadow:0 0 20px var(--incorrect); } }
+
+        .falling-word {
+            position: absolute;
+            white-space: nowrap;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: var(--surface);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 18px;
+            box-shadow: 0 0 10px currentColor;
+            border: 2px solid;
+            transition: border-color 0.15s, box-shadow 0.3s;
+            pointer-events: none;
+            letter-spacing: 0.5px;
+            z-index: 3;
+        }
+
+        .falling-word.danger-zone {
+            animation: dangerGlow 0.6s infinite;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+            border-color: #ef4444 !important;
+        }
+
+        @keyframes dangerGlow { 0%,100%{ box-shadow:0 0 10px rgba(239,68,68,0.4); } 50%{ box-shadow:0 0 25px rgba(239,68,68,0.8); } }
+
+        .falling-word .char.correct { color: var(--correct); transform: translateY(-2px); }
+        .falling-word .char.incorrect { color: var(--incorrect); text-decoration: underline wavy rgba(239,68,68,0.6); text-underline-offset: 2px; }
+        .falling-word .char.next { border-left: 2px solid var(--accent); animation: blink 0.9s infinite; padding-left: 1px; }
+
+        @keyframes blink { 0%,100%{ border-color: var(--accent); } 50%{ border-color: transparent; } }
+        .falling-word .char.matched { animation: popChar 0.2s ease-out; }
+        @keyframes popChar { 0%{ transform:scale(1); } 40%{ transform:scale(1.3); color:var(--correct); } 100%{ transform:scale(1); } }
+
+        .combo-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #fff;
+            display: none;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            padding: 4px 10px;
+            border-radius: 16px;
+            z-index: 15;
+            pointer-events: none;
+            box-shadow: 0 0 15px rgba(245,158,11,0.5);
+            animation: comboAppear 0.3s ease-out;
+        }
+
+        .combo-badge.mega {
+            background: linear-gradient(135deg, #ec4899, #a855f7, #818cf8);
+            animation: megaGlow 0.5s infinite;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+        }
+
+        @keyframes comboAppear { 0%{ transform:scale(0); opacity:0; } 60%{ transform:scale(1.2); } 100%{ transform:scale(1); opacity:1; } }
+        @keyframes megaGlow { 0%,100%{ box-shadow:0 0 25px rgba(236,72,153,0.7); } 50%{ box-shadow:0 0 45px rgba(168,85,247,0.9); } }
+
+        .combo-pop {
+            position: absolute;
+            pointer-events: none;
+            z-index: 20;
+            font-weight: 900;
+            font-size: 1.2rem;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp { 0%{ opacity:1; transform:translateY(0) scale(0.5); } 30%{ opacity:1; transform:translateY(-15px) scale(1.2); } 100%{ opacity:0; transform:translateY(-40px) scale(0.7); } }
+
+        .particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: particleUp 0.7s ease-out forwards;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        @keyframes particleUp { 0%{ opacity:1; transform:translateY(0) scale(1); } 100%{ opacity:0; transform:translateY(-30px) scale(0); } }
+
+        .input-section {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 10px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .target-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            min-height: 18px;
+            font-weight: 500;
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 10px 12px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-alt);
+            color: var(--text);
+            outline: none;
+            transition: 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .typing-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+        .typing-input.correct-flash { border-color: var(--correct) !important; box-shadow: 0 0 0 4px var(--correct-bg) !important; }
+        .typing-input.error-flash { border-color: var(--incorrect) !important; box-shadow: 0 0 0 4px var(--incorrect-bg) !important; animation: shake 0.4s ease; }
+
+        @keyframes shake { 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 50%{ transform:translateX(5px); } 75%{ transform:translateX(-3px); } }
+
+        .suggestions {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion {
+            padding: 4px 10px;
+            background: var(--accent-bg);
+            border-radius: 14px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            border: 1px solid var(--accent-light);
+            transition: 0.2s;
+        }
+
+        .suggestion:hover { background: var(--accent); color: #fff; }
+
+        .bottom-buttons {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.2s;
+            font-family: inherit;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(99,102,241,0.4); }
+        .btn:active { transform: scale(0.95); }
+        .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+        .btn-danger { background: #ef4444; }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .overlay.active { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            animation: modalIn 0.3s ease-out;
+        }
+
+        @keyframes modalIn { 0%{ transform:scale(0.9); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+
+        .modal-icon { font-size: 2.5rem; margin-bottom: 4px; animation: dragonBounce 1s ease-in-out infinite; color: var(--accent); }
+
+        .breath-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--accent-light), var(--accent));
+            margin: 16px auto;
+            animation: breathe 4s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(129, 140, 248, 0.6);
+        }
+
+        @keyframes breathe {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+        }
+
+        .how-to-play {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: none;
+            font-size: 0.7rem;
+            line-height: 1.5;
+            flex-shrink: 0;
+        }
+
+        .how-to-play.active { display: block; }
+
+        .key-icon {
+            display: inline-block;
+            background: var(--surface-alt);
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .star-burst {
+            position: absolute;
+            pointer-events: none;
+            z-index: 25;
+            font-size: 1.5rem;
+            animation: starBurst 0.8s ease-out forwards;
+        }
+
+        @keyframes starBurst { 0%{ opacity:1; transform:scale(0) rotate(0deg); } 50%{ opacity:1; transform:scale(1.8) rotate(180deg); } 100%{ opacity:0; transform:scale(0.3) rotate(360deg) translateY(-40px); } }
+
+        .achievement-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            padding: 8px 18px;
+            border-radius: 24px;
+            font-weight: 700;
+            z-index: 200;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            animation: toastIn 0.4s ease-out, toastOut 0.4s 2s ease-in forwards;
+            pointer-events: none;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @keyframes toastIn { 0%{ transform:translateX(-50%) translateY(-30px); opacity:0; } 100%{ transform:translateX(-50%) translateY(0); opacity:1; } }
+        @keyframes toastOut { 0%{ opacity:1; } 100%{ opacity:0; transform:translateX(-50%) translateY(-20px); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <img src="logo.jpeg" alt="Dragon" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                <span class="dragon-icon" style="display:none;"><i class="fas fa-dragon"></i></span>
+                <span class="logo-text">Dragon TurboTyping<span class="logo-sub"><i class="fas fa-bolt"></i> Falling Words</span></span>
+            </div>
+            <div class="controls">
+                <div class="pill-group" id="modeGroup">
+                    <button class="pill active" data-mode="beginner"><i class="fas fa-seedling"></i></button>
+                    <button class="pill" data-mode="intermediate"><i class="fas fa-bolt"></i></button>
+                    <button class="pill" data-mode="advanced"><i class="fas fa-fire"></i></button>
+                </div>
+                <div class="pill-group" id="timeGroup">
+                    <button class="pill" data-time="30">30s</button>
+                    <button class="pill active" data-time="60">1m</button>
+                    <button class="pill" data-time="120">2m</button>
+                    <button class="pill" data-time="0">∞</button>
+                </div>
+                <button class="icon-btn" id="voiceBtn" title="Voice"><i class="fas fa-volume-up"></i></button>
+                <button class="icon-btn" id="muteBtn" title="Sound Effects"><i class="fas fa-music"></i></button>
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat"><span class="stat-icon"><i class="fas fa-trophy"></i></span><div class="stat-value" id="score">0</div><small>Words</small></div>
+            <div class="stat"><span class="stat-icon"><i class="fas fa-tachometer-alt"></i></span><div class="stat-value" id="wpm">0</div><small>WPM</small></div>
+            <div class="stat"><span class="stat-icon"><i class="fas fa-bullseye"></i></span><div class="stat-value" id="accuracy">100%</div><small>Acc</small></div>
+            <div class="stat"><span class="stat-icon" id="livesIcon"><i class="fas fa-heart"></i></span><div class="stat-value" id="lives"><i class="fas fa-heart"></i><i class="fas fa-heart"></i><i class="fas fa-heart"></i></div><small>Lives</small></div>
+            <div class="stat"><span class="stat-icon"><i class="fas fa-hourglass-half"></i></span><div class="stat-value" id="timer">1:00</div><small>Time</small></div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="timer-bar" id="timerBar"></div>
+            <div class="combo-badge" id="comboDisplay"><i class="fas fa-fire"></i> x1</div>
+        </div>
+
+        <div class="input-section">
+            <div class="target-hint" id="targetHint"><i class="fas fa-crosshairs"></i> Start typing to target a word!</div>
+            <input type="text" class="typing-input" id="textInput" placeholder="Type here..." autocomplete="off" autocorrect="off" spellcheck="false" autofocus>
+            <div class="suggestions" id="suggestions"></div>
+        </div>
+
+        <div class="bottom-buttons">
+            <button class="btn" id="restartBtn"><i class="fas fa-redo"></i></button>
+            <button class="btn" id="pauseBtn"><i class="fas fa-pause"></i></button>
+            <button class="btn btn-danger" id="endBtn"><i class="fas fa-stop"></i></button>
+            <button class="btn btn-secondary" id="howToBtn"><i class="fas fa-question-circle"></i></button>
+        </div>
+
+        <div class="how-to-play" id="howToPanel">
+            <strong><i class="fas fa-info-circle"></i> How to Play</strong><br>
+            <i class="fas fa-dragon"></i> Type words before they hit the ground!<br>
+            <i class="fas fa-check"></i> Correct letters turn <span style="color:var(--correct)">green</span>, wrong ones <span style="color:var(--incorrect)">red</span>.<br>
+            <i class="fas fa-i-cursor"></i> A blinking cursor shows next letter.<br>
+            <i class="fas fa-heart-broken"></i> Ground = lose a life.<br>
+            <i class="fas fa-fire"></i> Combos build with consecutive correct words.<br>
+            <span class="key-icon">Tab</span> auto‑complete, <span class="key-icon">P</span> pause, <span class="key-icon">Esc</span> clear.
+        </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay" id="pauseOverlay">
+        <div class="modal">
+            <div class="modal-icon"><i class="fas fa-pause-circle"></i></div>
+            <h3>Paused</h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0;">Take a breath! <i class="fas fa-dragon"></i></p>
+            <button class="btn" id="resumeBtn"><i class="fas fa-play"></i> Resume</button>
+            <button class="btn btn-secondary" id="backFromPauseBtn" style="margin-top:6px;"><i class="fas fa-arrow-left"></i> Menu</button>
+        </div>
+    </div>
+
+    <!-- Result Overlay -->
+    <div class="overlay" id="resultOverlay">
+        <div class="modal" id="resultModal">
+            <div class="modal-icon" id="resultEmoji"><i class="fas fa-crown"></i></div>
+            <h2 id="resultTitle">Game Over</h2>
+            <p style="font-size:0.8rem;color:var(--text-secondary);" id="resultReason"></p>
+            <p style="font-size:0.8rem;">Words: <strong id="finalWords">0</strong></p>
+            <div style="display:flex; gap:10px; justify-content:center; margin:8px 0; font-size:0.8rem;">
+                <div><i class="fas fa-tachometer-alt"></i> <strong id="finalWpm">0</strong> WPM</div>
+                <div><i class="fas fa-bullseye"></i> <strong id="finalAcc">100%</strong></div>
+                <div><i class="fas fa-fire"></i> <strong id="finalCombo">0</strong></div>
+            </div>
+            <p style="font-size:0.7rem;"><i class="fas fa-medal"></i> <span id="highScoreMode">Easy</span>: <strong id="highScoreValue">0</strong></p>
+            <button class="btn" id="playAgainBtn"><i class="fas fa-redo"></i> Play Again</button>
+            <button class="btn btn-secondary" id="notPlayBtn" style="margin-top:4px;"><i class="fas fa-arrow-left"></i> Menu</button>
+        </div>
+    </div>
+
+    <!-- Breath Reminder Overlay -->
+    <div class="overlay" id="breathOverlay">
+        <div class="modal">
+            <div class="modal-icon"><i class="fas fa-wind"></i></div>
+            <h3>Time to Breathe</h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin:8px 0;">You've been playing for 5 minutes. Take a deep breath.</p>
+            <div class="breath-circle"></div>
+            <p style="font-size:0.7rem;color:var(--text-muted);">Inhale... Hold... Exhale</p>
+            <button class="btn" id="continueBreathBtn"><i class="fas fa-check"></i> I'm Ready</button>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        const DICT = new Set([
+            'about','above','across','action','active','after','again','almost','always','answer','appear','around',
+            'arrive','beautiful','because','become','before','behind','believe','better','between','bring','brother',
+            'build','business','carry','change','children','choose','circuit','clever','climate','collect','comfort',
+            'common','company','compare','complete','computer','connect','consider','contain','continue','control',
+            'correct','country','courage','create','current','danger','decide','describe','design','detail','develop',
+            'different','difficult','digital','discover','display','document','dragon','dream','earth','economy',
+            'education','effect','element','embrace','emotion','endless','energy','engine','enhance','enjoy','enough',
+            'entire','environment','evening','example','excited','exercise','explain','explore','express','extreme',
+            'family','fashion','feature','feeling','fiction','finally','finance','finding','fitness','flexible',
+            'flowers','focus','follow','foreign','forever','formula','fortune','forward','freedom','frequent',
+            'friendly','function','further','gallery','garden','general','genuine','gesture','global','golden',
+            'grammar','graphic','grateful','great','growth','happen','harmony','healthy','hearing','helpful',
+            'history','holiday','honest','horizon','however','humble','hundred','imagine','immense','impact',
+            'improve','include','incredible','industry','infinite','initial','innovate','insight','inspire',
+            'install','integer','intense','interest','involve','isolate','journey','justice','keyboard','kingdom',
+            'kitchen','knowing','landscape','language','laptop','largest','launch','leading','learn','legacy',
+            'length','lesson','letters','library','light','likely','limited','listen','literal','logical','loyalty',
+            'machine','magnetic','maintain','manager','marvel','massive','master','meaning','measure','medical',
+            'meeting','mention','message','million','mindful','minimal','miracle','missing','mistake','mixture',
+            'modern','modest','moment','monitor','morning','mountain','movement','multiple','mystery','natural',
+            'nearest','neither','network','neutral','nothing','novel','numbers','observe','obtain','obvious',
+            'ocean','offering','operate','opinion','organic','outcome','outline','overcome','package','painter',
+            'paradise','partner','passage','passion','patient','pattern','payment','perfect','perform','perhaps',
+            'persist','picture','pioneer','plastic','pleasure','popular','portion','portrait','position','positive',
+            'possible','power','practice','precious','predict','prepare','present','prevent','primary','printer',
+            'private','problem','proceed','process','produce','product','profile','program','project','promise',
+            'promote','protect','provide','publish','purpose','pursuit','qualify','quality','quarter','quickly',
+            'radiant','rapidly','reality','realize','rebuild','receive','recover','reflect','regular','related',
+            'release','remain','remark','remember','remind','remove','replace','request','require','research',
+            'resolve','respect','respond','restore','result','reveal','revenue','rhythm','robust','rocket',
+            'routine','running','satisfy','scanner','scatter','science','scratch','section','segment','select',
+            'sending','senior','sensitive','service','session','setting','shelter','shimmer','shining','shortly',
+            'silence','similar','simplest','sincere','singular','skilled','slightly','smoothly','society','software',
+            'solution','somebody','somehow','someone','special','spectrum','splendid','spread','stability','standard',
+            'start','station','stellar','storage','strange','strategy','strength','stretch','student','subject',
+            'success','suggest','summary','sunrise','support','supreme','surface','sustain','symbol','symphony',
+            'system','tactical','talented','teacher','technique','telescope','template','tension','terminal',
+            'terrible','testing','theater','therapy','thinking','thorough','thought','through','thunder','together',
+            'tomorrow','tonight','topical','totally','touching','towards','tradition','training','transfer',
+            'transform','tremendous','triangle','tropical','trusted','turning','typical','ultimate','understand',
+            'unified','unknown','upgrade','usual','utility','vacation','valuable','variety','venture','version',
+            'vibrant','victory','village','vintage','virtual','visible','visitor','vitamin','volcano','waiting',
+            'walking','wanting','warmth','warning','warranty','watching','weather','website','welcome','western',
+            'whether','whisper','willing','windows','winner','wonder','working','worried','worship','writing',
+            'youthful','zealous','the','be','to','of','and','in','that','have','for','not','with','you','this',
+            'but','his','from','they','say','her','she','will','one','all','would','there','their','what','out',
+            'who','make','when','can','like','time','just','him','know','take','people','into','year','good',
+            'some','could','them','see','other','than','then','now','look','only','come','its','over','think',
+            'also','back','after','use','two','how','our','work','first','well','way','even','new','want',
+            'because','any','these','give','day','most','us',
+            // South African words (Venda, Zulu, Xhosa, Afrikaans)
+            'Mulalo','Vhathu','Tshidulo','Siaga','Ndi','Zwino','Duvha','Muthu','Mutshidulo','Tshifhinga',
+            'Muvhango','Tshilidzi','Ndaa','Vho','Tshimbupfe','Mbodi','Lufuno','Ndivhuwo','Tshifhiwa','Rendani',
+            'Sawubona','Unjani','Ngiyabonga','Yebo','Cha','Ngiyakuthanda','Hamba','Kahle','Isikhathi',
+            'Amanzi','Ukudla','Indlu','Umuntu','Inhliziyo','Inkanyezi','Ubuntu','Thando','Amandla','Mhlaba',
+            'Molo','Enkosi','Ewe','Hayi','Ndiyakuthanda','Ixesha','Ukutya','Inkwenkwezi','Isandla','Intliziyo',
+            'Umhlaba','Uthando','Hallo','Goeie','Dankie','Ja','Nee','Mooi','Liefde','Water','Vuur','Ster',
+            'Maan','Tyd','Vriend','Geluk','Skoon','Groot','Klein','Mens','Leer','Werk','Plek','Huis',
+            'Dorp','Stad','Braai','Lekker','Boerewors','Biltong','Robot','Howzit','Sho','Eish','Sharp',
+            'Dala','Jol','Kief','Lekgotla','Indaba','Imbizo','Makoya','Mzanzi','Siyaya','Phambili'
+        ]);
+
+        const WORD_COLORS = [
+            '#818cf8','#a78bfa','#c084fc','#e879f9','#f472b6','#fb7185',
+            '#fbbf24','#f59e0b','#eab308','#a3e635','#4ade80','#34d399',
+            '#2dd4bf','#22d3ee','#38bdf8','#60a5fa','#8b5cf6','#f97316',
+            '#84cc16','#06b6d4','#ef4444','#f43f5e','#10b981','#14b8a6',
+            '#a855f7','#d946ef','#ec4899','#f43f5e','#f97316','#eab308',
+        ];
+        const getRandomWordColor = () => WORD_COLORS[Math.floor(Math.random() * WORD_COLORS.length)];
+
+        const $ = (s) => document.querySelector(s);
+        const els = {
+            gameArea: $('#gameArea'), input: $('#textInput'), targetHint: $('#targetHint'),
+            suggestions: $('#suggestions'), timerBar: $('#timerBar'), comboDisplay: $('#comboDisplay'),
+            score: $('#score'), wpm: $('#wpm'), accuracy: $('#accuracy'), lives: $('#lives'),
+            livesIcon: $('#livesIcon'), timer: $('#timer'), pauseOverlay: $('#pauseOverlay'),
+            resultOverlay: $('#resultOverlay'), resultTitle: $('#resultTitle'), resultReason: $('#resultReason'),
+            resultEmoji: $('#resultEmoji'), finalWords: $('#finalWords'), finalWpm: $('#finalWpm'),
+            finalAcc: $('#finalAcc'), finalCombo: $('#finalCombo'), highScoreMode: $('#highScoreMode'),
+            highScoreValue: $('#highScoreValue'), breathOverlay: $('#breathOverlay'),
+            voiceBtn: $('#voiceBtn'), muteBtn: $('#muteBtn'),
+        };
+
+        const state = {
+            mode: 'beginner', time: 60, timeLeft: 60, timerId: null,
+            gameActive: false, gameOver: false, paused: false,
+            words: [], targetWord: null, score: 0, lives: 3,
+            totalKeystrokes: 0, correctKeystrokes: 0, startTime: 0,
+            combo: 0, maxCombo: 0, spawnId: null, animId: null,
+            muted: false, voiceEnabled: true,
+            highScores: JSON.parse(localStorage.getItem('typingFallHS_v5') || '{}'),
+            activePlaySeconds: 0, breathInterval: null,
+            lastSpokenWord: null,
+        };
+
+        let audioCtx = null;
+        const getCtx = () => { if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)(); return audioCtx; };
+        const tone = (freq, dur, type='sine', vol=0.07) => {
+            if(state.muted) return;
+            try { const ctx=getCtx(); const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.value=freq; g.gain.value=vol; g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+dur); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur); } catch(e) {}
+        };
+        const sfxCorrect = () => { tone(660,0.08); setTimeout(()=>tone(880,0.06),60); };
+        const sfxCombo = (lvl) => { const b=440+lvl*30; tone(b,0.06); setTimeout(()=>tone(b*1.25,0.05),50); setTimeout(()=>tone(b*1.5,0.07,'triangle'),100); };
+        const sfxError = () => { tone(150,0.15,'square'); };
+        const sfxLifeLost = () => { tone(100,0.5,'sawtooth',0.2); tone(80,0.4,'sawtooth',0.15); };
+        const sfxGameOver = () => { if(state.muted) return; [392,330,262,196,165].forEach((f,i)=>setTimeout(()=>tone(f,0.25,'square',0.08),i*220)); };
+        const sfxAchievement = () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.12),i*80)); };
+
+        const speakWord = (word) => {
+            if (!state.voiceEnabled || !window.speechSynthesis) return;
+            if (word === state.lastSpokenWord) return;
+            state.lastSpokenWord = word;
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.volume = 0.8;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        };
+
+        const getModeParams = () => {
+            switch(state.mode) {
+                case 'beginner': return { spawn:2400, speed:0.45, maxLen:5 };
+                case 'intermediate': return { spawn:1700, speed:0.8, maxLen:8 };
+                case 'advanced': return { spawn:1050, speed:1.3, maxLen:12 };
+                default: return { spawn:2200, speed:0.6, maxLen:6 };
+            }
+        };
+        const randomWord = () => {
+            const {maxLen}=getModeParams();
+            const words=[...DICT].filter(w=>w.length<=maxLen && w.length>=2);
+            return words.length ? words[Math.floor(Math.random()*words.length)] : 'typo';
+        };
+
+        const createWordElement = (word) => {
+            const div=document.createElement('div');
+            div.className='falling-word';
+            const col=getRandomWordColor();
+            div.style.color=col; div.style.borderColor=col;
+            div.style.boxShadow=`0 0 8px ${col}44`;
+            [...word].forEach(ch=>{ const span=document.createElement('span'); span.className='char'; span.textContent=ch; div.appendChild(span); });
+            els.gameArea.appendChild(div);
+            const maxX=Math.max(5, els.gameArea.clientWidth-120);
+            const x=10+Math.random()*(maxX-10);
+            div.style.left=x+'px'; div.style.top='-30px';
+            return { word, element:div, x, y:-30, speed:getModeParams().speed*(0.85+Math.random()*0.3), chars:[...div.querySelectorAll('.char')], color:col };
+        };
+        const updateCharHighlight=(w,typed)=>{
+            w.chars.forEach(c=>c.classList.remove('correct','incorrect','next','matched'));
+            for(let i=0;i<typed.length;i++) if(i<w.chars.length) { if(typed[i]===w.chars[i].textContent) { w.chars[i].classList.add('correct'); if(i===typed.length-1) w.chars[i].classList.add('matched'); } else w.chars[i].classList.add('incorrect'); }
+            const next=typed.length; if(next<w.chars.length) w.chars[next].classList.add('next');
+        };
+        const spawnParticles=(x,y,color)=>{ for(let i=0;i<8;i++){ const p=document.createElement('div'); p.className='particle'; p.style.left=(x+(Math.random()-0.5)*40)+'px'; p.style.top=y+'px'; p.style.background=color; p.style.width=(3+Math.random()*6)+'px'; p.style.height=p.style.width; els.gameArea.appendChild(p); setTimeout(()=>p.remove(),700); } };
+        const spawnStarBurst=(x,y)=>{ const icons=['fa-star','fa-certificate','fa-award','fa-crown','fa-fire','fa-bolt']; const s=document.createElement('span'); s.className='star-burst'; s.innerHTML=`<i class="fas ${icons[Math.floor(Math.random()*icons.length)]}"></i>`; s.style.left=x+'px'; s.style.top=y+'px'; els.gameArea.appendChild(s); setTimeout(()=>s.remove(),800); };
+        const showComboPop=(x,y,lvl)=>{ const p=document.createElement('span'); p.className='combo-pop'; p.innerHTML=lvl>=20?'<i class="fas fa-fire"></i> GODLIKE!':lvl>=15?'<i class="fas fa-bolt"></i> AMAZING!':lvl>=10?'<i class="fas fa-star"></i> GREAT!':lvl>=5?'<i class="fas fa-thumbs-up"></i> NICE!':'<i class="fas fa-fire"></i>'; p.style.left=x+'px'; p.style.top=(y-8)+'px'; p.style.color=lvl>=15?'#f59e0b':lvl>=10?'#ec4899':'#818cf8'; els.gameArea.appendChild(p); setTimeout(()=>p.remove(),1000); };
+        const showAchievementToast=(msg)=>{ const t=document.createElement('div'); t.className='achievement-toast'; t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); sfxAchievement(); };
+        const removeWord=(w,success=false)=>{
+            if(success){ const r=w.element.getBoundingClientRect(); const a=els.gameArea.getBoundingClientRect(); const cx=r.left-a.left+r.width/2; const cy=r.top-a.top+r.height/2; spawnParticles(cx,cy,w.color); spawnStarBurst(cx-10,cy-10); if(state.combo>=5&&state.combo%5===0) showComboPop(cx,cy,state.combo); }
+            w.element.style.transition='opacity 0.15s, transform 0.15s'; w.element.style.opacity='0'; w.element.style.transform='scale(0.7)';
+            setTimeout(()=>w.element.remove(),150); state.words=state.words.filter(x=>x!==w); if(state.targetWord===w) state.targetWord=null;
+        };
+        const loseLife=()=>{
+            state.lives--; sfxLifeLost();
+            updateLivesDisplay();
+            if(state.lives<=0){ endGame('lives'); return; }
+            els.gameArea.style.boxShadow='inset 0 0 40px rgba(239,68,68,0.4)'; setTimeout(()=>els.gameArea.style.boxShadow='',300);
+        };
+        const checkGround=()=>{
+            const h=els.gameArea.clientHeight; const dz=h-50;
+            for(let i=state.words.length-1;i>=0;i--){ const w=state.words[i]; if(w.y>=dz) w.element.classList.add('danger-zone'); else w.element.classList.remove('danger-zone'); if(w.y>=h-30){ removeWord(w,false); loseLife(); } }
+        };
+        const findTarget=(p)=>{ if(!p) return null; const l=p.toLowerCase(); const m=state.words.filter(w=>w.word.toLowerCase().startsWith(l)); if(!m.length) return null; if(state.targetWord&&m.includes(state.targetWord)) return state.targetWord; m.sort((a,b)=>b.y-a.y); return m[0]; };
+        const acceptSuggestion=(w)=>{ els.input.value=w; handleInput(); els.input.focus(); };
+        const resetCombo=()=>{ state.combo=0; els.comboDisplay.style.display='none'; els.comboDisplay.classList.remove('mega'); };
+        const flashInput=(type)=>{ els.input.classList.add(type); setTimeout(()=>els.input.classList.remove(type),300); };
+
+        const updateLivesDisplay = () => {
+            const hearts = [];
+            for (let i = 0; i < 3; i++) {
+                hearts.push(i < state.lives ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>');
+            }
+            els.lives.innerHTML = hearts.join('');
+            els.livesIcon.innerHTML = state.lives >= 2 ? '<i class="fas fa-heart"></i>' : state.lives === 1 ? '<i class="fas fa-heart-broken"></i>' : '<i class="fas fa-heart-broken"></i>';
+        };
+
+        const handleInput=()=>{
+            if(!state.gameActive||state.paused||state.gameOver) return;
+            const val=els.input.value.trim();
+            if(!val){ state.targetWord=null; els.targetHint.innerHTML='<i class="fas fa-crosshairs"></i> Start typing to target a word!'; els.suggestions.innerHTML=''; state.words.forEach(w=>w.chars.forEach(c=>c.classList.remove('correct','incorrect','next','matched'))); return; }
+            const exact=state.words.find(w=>w.word===val);
+            if(exact){
+                state.score++; state.combo++; if(state.combo>state.maxCombo) state.maxCombo=state.combo;
+                state.correctKeystrokes+=val.length; removeWord(exact,true); sfxCorrect();
+                if(state.combo>=3) sfxCombo(Math.min(state.combo,20)); flashInput('correct-flash');
+                state.targetWord=null; els.input.value=''; els.suggestions.innerHTML=''; updateStats(); updateComboDisplay();
+                if(state.score===10) showAchievementToast('<i class="fas fa-medal"></i> 10 Words!');
+                if(state.score===25) showAchievementToast('<i class="fas fa-bullseye"></i> 25 Words!');
+                if(state.score===50) showAchievementToast('<i class="fas fa-crown"></i> 50 Words!');
+                if(state.maxCombo===10) showAchievementToast('<i class="fas fa-fire"></i> 10x Combo!');
+                if(state.maxCombo===20) showAchievementToast('<i class="fas fa-bolt"></i> 20x Combo!');
+                return;
+            }
+            const target=findTarget(val);
+            if(target){
+                if(state.targetWord!==target){
+                    if(state.targetWord&&state.combo>0){ resetCombo(); updateComboDisplay(); }
+                    state.targetWord=target;
+                    speakWord(target.word);
+                }
+                updateCharHighlight(target,val);
+                els.targetHint.innerHTML=`<i class="fas fa-crosshairs"></i> Target: <strong style="color:${target.color}">${target.word}</strong>`;
+                const matching=state.words.filter(w=>w.word.startsWith(val)&&w.word!==val).slice(0,3);
+                els.suggestions.innerHTML=matching.map(w=>`<span class="suggestion" style="border-color:${w.color};color:${w.color}">${w.word}</span>`).join('');
+                els.suggestions.querySelectorAll('.suggestion').forEach(el=>el.addEventListener('click',()=>acceptSuggestion(el.textContent)));
+                state.totalKeystrokes++;
+                if(val===target.word.slice(0,val.length)) state.correctKeystrokes++;
+                else{ resetCombo(); updateComboDisplay(); sfxError(); flashInput('error-flash'); }
+            }else{
+                if(state.targetWord){ resetCombo(); updateComboDisplay(); }
+                state.targetWord=null; els.targetHint.innerHTML='<i class="fas fa-times-circle"></i> No match';
+                sfxError(); flashInput('error-flash'); state.totalKeystrokes++; els.suggestions.innerHTML='';
+                state.words.forEach(w=>w.chars.forEach(c=>c.classList.remove('correct','incorrect','next','matched')));
+            }
+            updateStats();
+        };
+        const updateComboDisplay=()=>{
+            if(state.combo>1){ els.comboDisplay.style.display='block'; els.comboDisplay.innerHTML=`<i class="fas fa-fire"></i> x${state.combo}`; els.comboDisplay.classList.toggle('mega',state.combo>=15); }
+            else{ els.comboDisplay.style.display='none'; els.comboDisplay.classList.remove('mega'); }
+        };
+        const updateStats=()=>{
+            els.score.textContent=state.score;
+            const mins=(Date.now()-state.startTime)/60000; els.wpm.textContent=mins>0.01?Math.round(state.score/mins):0;
+            els.accuracy.textContent=(state.totalKeystrokes>0?Math.round((state.correctKeystrokes/state.totalKeystrokes)*100):100)+'%';
+            updateLivesDisplay();
+        };
+        const updateTimer=()=>{
+            if(state.time===0){ els.timer.textContent='∞'; els.timerBar.style.width='100%'; return; }
+            const t=Math.max(0,state.timeLeft); const m=Math.floor(t/60),s=t%60;
+            els.timer.textContent=`${m}:${String(s).padStart(2,'0')}`;
+            const pct=(t/state.time)*100; els.timerBar.style.width=pct+'%';
+            els.timerBar.classList.toggle('warning',pct<=50&&pct>25); els.timerBar.classList.toggle('danger',pct<=25);
+        };
+        const gameLoop=()=>{ if(!state.gameActive||state.paused||state.gameOver) return; for(let w of state.words){ w.y+=w.speed; w.element.style.top=w.y+'px'; } checkGround(); state.animId=requestAnimationFrame(gameLoop); };
+
+        const startBreathTimer = () => {
+            if (state.breathInterval) clearInterval(state.breathInterval);
+            state.activePlaySeconds = 0;
+            state.breathInterval = setInterval(() => {
+                if (state.gameActive && !state.paused && !state.gameOver) {
+                    state.activePlaySeconds++;
+                    if (state.activePlaySeconds >= 300) {
+                        triggerBreathReminder();
+                    }
+                }
+            }, 1000);
+        };
+
+        const triggerBreathReminder = () => {
+            if (!state.gameActive || state.gameOver) return;
+            state.paused = true;
+            clearInterval(state.spawnId);
+            cancelAnimationFrame(state.animId);
+            clearInterval(state.breathInterval);
+            els.breathOverlay.classList.add('active');
+        };
+
+        const continueAfterBreath = () => {
+            els.breathOverlay.classList.remove('active');
+            state.paused = false;
+            state.activePlaySeconds = 0;
+            state.spawnId = setInterval(spawnWord, getModeParams().spawn);
+            state.animId = requestAnimationFrame(gameLoop);
+            startBreathTimer();
+            els.input.focus();
+        };
+
+        const endGame=(reason='time')=>{
+            if(!state.gameActive||state.gameOver) return;
+            state.gameActive=false; state.gameOver=true;
+            clearInterval(state.spawnId); clearInterval(state.timerId); clearInterval(state.breathInterval);
+            cancelAnimationFrame(state.animId);
+            els.input.disabled=true;
+            const mins=(Date.now()-state.startTime)/60000; const wpm=mins>0?Math.round(state.score/mins):0;
+            const acc=state.totalKeystrokes>0?Math.round((state.correctKeystrokes/state.totalKeystrokes)*100):100;
+            els.finalWords.textContent=state.score; els.finalWpm.textContent=wpm; els.finalAcc.textContent=acc+'%'; els.finalCombo.textContent=state.maxCombo;
+            els.resultReason.innerHTML=reason==='lives'?'<i class="fas fa-heart-broken"></i> Out of lives!':'<i class="fas fa-clock"></i> Time up!';
+            els.resultTitle.innerHTML=reason==='lives'?'<i class="fas fa-skull"></i> Defeat!':'<i class="fas fa-hourglass-end"></i> Time\'s Up!';
+            els.resultEmoji.innerHTML = reason==='lives' ? '<i class="fas fa-skull"></i>' : (state.score>=30 ? '<i class="fas fa-crown"></i>' : '<i class="fas fa-star"></i>');
+            const mode=state.mode; const prev=state.highScores[mode]||0;
+            if(state.score>prev){ state.highScores[mode]=state.score; showAchievementToast('<i class="fas fa-trophy"></i> New High Score!'); }
+            localStorage.setItem('typingFallHS_v5',JSON.stringify(state.highScores));
+            els.highScoreMode.textContent=mode.charAt(0).toUpperCase()+mode.slice(1); els.highScoreValue.textContent=state.highScores[mode]||0;
+            els.resultOverlay.classList.add('active'); sfxGameOver();
+        };
+        const resetToIdle=()=>{
+            if(state.spawnId) clearInterval(state.spawnId);
+            if(state.timerId) clearInterval(state.timerId);
+            if(state.animId) cancelAnimationFrame(state.animId);
+            if(state.breathInterval) clearInterval(state.breathInterval);
+            state.words.forEach(w=>w.element.remove()); state.words=[]; state.targetWord=null;
+            state.gameActive=false; state.gameOver=false; state.paused=false;
+            state.activePlaySeconds = 0;
+            els.input.value=''; els.input.disabled=false; els.input.classList.remove('correct-flash','error-flash');
+            els.gameArea.style.boxShadow=''; els.comboDisplay.style.display='none'; els.comboDisplay.classList.remove('mega');
+            els.targetHint.innerHTML='<i class="fas fa-crosshairs"></i> Start typing to target a word!'; els.suggestions.innerHTML='';
+            els.score.textContent='0'; els.wpm.textContent='0'; els.accuracy.textContent='100%';
+            updateLivesDisplay();
+            if(state.time>0){ const m=Math.floor(state.time/60),s=state.time%60; els.timer.textContent=`${m}:${String(s).padStart(2,'0')}`; }
+            else els.timer.textContent='∞';
+            els.timerBar.style.width='100%'; els.timerBar.classList.remove('warning','danger');
+        };
+        const startGame=()=>{
+            if(state.spawnId) clearInterval(state.spawnId);
+            if(state.timerId) clearInterval(state.timerId);
+            if(state.animId) cancelAnimationFrame(state.animId);
+            if(state.breathInterval) clearInterval(state.breathInterval);
+            state.words.forEach(w=>w.element.remove()); state.words=[]; state.targetWord=null;
+            state.score=0; state.lives=3; state.totalKeystrokes=0; state.correctKeystrokes=0;
+            state.combo=0; state.maxCombo=0; state.activePlaySeconds=0;
+            state.lastSpokenWord = null;
+            state.startTime=Date.now(); state.gameActive=true; state.gameOver=false; state.paused=false;
+            els.input.value=''; els.input.disabled=false; els.input.focus(); els.input.classList.remove('correct-flash','error-flash');
+            els.gameArea.style.boxShadow=''; updateStats(); updateTimer();
+            els.comboDisplay.style.display='none'; els.comboDisplay.classList.remove('mega');
+            els.pauseOverlay.classList.remove('active'); els.resultOverlay.classList.remove('active'); els.breathOverlay.classList.remove('active');
+            els.targetHint.innerHTML='<i class="fas fa-crosshairs"></i> Start typing to target a word!'; els.suggestions.innerHTML='';
+            const {spawn}=getModeParams(); state.spawnId=setInterval(spawnWord,spawn); spawnWord();
+            state.animId=requestAnimationFrame(gameLoop);
+            if(state.time>0){ state.timeLeft=state.time; state.timerId=setInterval(()=>{ if(!state.paused&&state.gameActive){ state.timeLeft--; updateTimer(); if(state.timeLeft<=10&&state.timeLeft>0) tone(900,0.04); if(state.timeLeft<=0) endGame('time'); } },1000); }
+            startBreathTimer();
+        };
+        const spawnWord=()=>{ if(!state.gameActive||state.paused||state.gameOver) return; state.words.push(createWordElement(randomWord())); };
+        const pause=()=>{ if(!state.gameActive||state.gameOver) return; state.paused=true; els.pauseOverlay.classList.add('active'); clearInterval(state.spawnId); cancelAnimationFrame(state.animId); };
+        const resume=()=>{ if(!state.paused) return; state.paused=false; els.pauseOverlay.classList.remove('active'); state.spawnId=setInterval(spawnWord,getModeParams().spawn); state.animId=requestAnimationFrame(gameLoop); els.input.focus(); };
+
+        els.input.addEventListener('input',handleInput);
+        els.input.addEventListener('keydown',e=>{ if(e.key==='Tab'){ e.preventDefault(); const sug=els.suggestions.querySelector('.suggestion'); if(sug) acceptSuggestion(sug.textContent); } if(e.key==='Escape'){ els.input.value=''; handleInput(); } if(e.key==='p'||e.key==='P'){ e.preventDefault(); state.paused?resume():pause(); } });
+        document.getElementById('restartBtn').onclick=startGame;
+        document.getElementById('pauseBtn').onclick=()=>state.paused?resume():pause();
+        document.getElementById('endBtn').onclick=()=>{ if(state.gameActive&&!state.gameOver) endGame('lives'); };
+        document.getElementById('resumeBtn').onclick=resume;
+        document.getElementById('backFromPauseBtn').onclick=()=>{ els.pauseOverlay.classList.remove('active'); resetToIdle(); };
+        document.getElementById('playAgainBtn').onclick=()=>{ els.resultOverlay.classList.remove('active'); startGame(); };
+        document.getElementById('notPlayBtn').onclick=()=>{ els.resultOverlay.classList.remove('active'); resetToIdle(); };
+        document.getElementById('continueBreathBtn').onclick=continueAfterBreath;
+
+        // Voice toggle
+        els.voiceBtn.onclick = () => {
+            state.voiceEnabled = !state.voiceEnabled;
+            els.voiceBtn.innerHTML = state.voiceEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            if (!state.voiceEnabled) {
+                window.speechSynthesis.cancel();
+                state.lastSpokenWord = null;
+            }
+        };
+
+        els.muteBtn.onclick = () => {
+            state.muted = !state.muted;
+            els.muteBtn.innerHTML = state.muted ? '<i class="fas fa-music" style="opacity:0.4;"></i>' : '<i class="fas fa-music"></i>';
+        };
+
+        document.getElementById('howToBtn').onclick=()=>{ document.getElementById('howToPanel').classList.toggle('active'); };
+        document.getElementById('modeGroup').addEventListener('click',e=>{ const btn=e.target.closest('.pill'); if(!btn) return; const mode=btn.dataset.mode; if(mode===state.mode) return; state.mode=mode; document.querySelectorAll('#modeGroup .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); startGame(); });
+        document.getElementById('timeGroup').addEventListener('click',e=>{ const btn=e.target.closest('.pill'); if(!btn) return; const time=parseInt(btn.dataset.time); if(time===state.time) return; state.time=time; document.querySelectorAll('#timeGroup .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); startGame(); });
+
+        startGame();
+    })();
+    </script>
+</body>
+</html>
